@@ -1,0 +1,79 @@
+game:GetService("StarterGui"):SetCore("SendNotification", { 
+	Title = "Made by L0OLKIDD0";
+	Text = "SUB AND ENJOY!";
+	Icon = "rbxthumb://type=Asset&id=91918175264782&w=150&h=150"})
+Duration = 15;
+
+local ANIM_ID = 136720812089001
+local LOOPED = true
+local PLAYBACK_SPEED = 1
+local ANIM_WEIGHT = 99
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local currentTrack
+local animPlaying = false
+local originalRot
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.ResetOnSpawn = false
+screenGui.Parent = cloneref(game:GetService("CoreGui"))
+
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0, 120, 0, 40)
+button.Position = UDim2.new(0, 20, 0, 20)
+button.Text = "gyatt"
+button.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+button.TextColor3 = Color3.new(1, 1, 1)
+button.Active = true
+button.Draggable = true
+button.Parent = screenGui
+
+local function loadAnimation(char)
+	local humanoid = char:WaitForChild("Humanoid")
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	if not animator then
+		animator = Instance.new("Animator")
+		animator.Parent = humanoid
+	end
+	local anim = Instance.new("Animation")
+	anim.AnimationId = "rbxassetid://" .. ANIM_ID
+	return animator:LoadAnimation(anim)
+end
+
+local function rotateCharacter(char, degrees)
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+	if hrp then
+		hrp.CFrame = hrp.CFrame * CFrame.Angles(0, math.rad(degrees), 0)
+	end
+end
+
+button.MouseButton1Click:Connect(function()
+	local char = player.Character or player.CharacterAdded:Wait()
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+	if not animPlaying then
+		if hrp then
+			originalRot = hrp.CFrame - hrp.Position
+		end
+		currentTrack = loadAnimation(char)
+		currentTrack.Looped = LOOPED
+		currentTrack.Priority = Enum.AnimationPriority.Action
+		currentTrack:Play(0, ANIM_WEIGHT)
+		currentTrack:AdjustSpeed(PLAYBACK_SPEED)
+		rotateCharacter(char, 180)
+		animPlaying = true
+		button.Text = "Stop gyatt"
+	else
+		if currentTrack then
+			currentTrack:Stop(0)
+			currentTrack:Destroy()
+			currentTrack = nil
+		end
+		if hrp and originalRot then
+			hrp.CFrame = CFrame.new(hrp.Position) * originalRot
+		end
+		animPlaying = false
+		button.Text = "gyatt"
+	end
+end)
